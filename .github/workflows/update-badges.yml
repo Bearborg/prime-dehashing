@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'database/mp_resources.db'
+      - 'md5/md5_resources.db'
   workflow_dispatch:
 jobs:
   update-badges:

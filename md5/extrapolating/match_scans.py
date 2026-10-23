@@ -49,5 +49,10 @@ def match_scans(res_dict):
             match_type = update_if_matched(new_path, '.strg!!', res_dict)
             if match_type == MatchType.NewMatch:
                 matched += 1
+        elif res_dict[key][-5:].lower() in ['.strg']:
+            new_path = res_dict[key][:-5] + '.scan'
+            match_type = update_if_matched(new_path, '.scan!!', res_dict)
+            if match_type == MatchType.NewMatch:
+                matched += 1
 
     return matched

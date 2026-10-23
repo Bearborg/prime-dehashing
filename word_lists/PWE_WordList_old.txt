@@ -15052,6 +15052,7 @@ retire
 retired
 retirement
 retiring
+retract
 retractable
 retreat
 retreats
@@ -16835,6 +16836,7 @@ squares
 squash
 squeeze
 squid
+squirm
 squirrel
 squirt
 squirting

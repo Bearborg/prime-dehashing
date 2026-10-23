@@ -1,5 +1,6 @@
 AButton
 AI
+AIs
 Abandoned
 Abort
 About
@@ -269,6 +270,7 @@ Both
 Bottom
 Bounce
 BounceHeight
+Bounciness
 Bouncy
 BouncyTire
 Bounding
@@ -692,6 +694,8 @@ Eighth
 Electric
 ElectricEel
 Electrical
+Electrified
+Electrify
 Elevation
 Elevator
 Eligible
@@ -1113,6 +1117,8 @@ Ing
 IngPossessed
 IngPossession
 IngSpot
+Inhabitance
+Inhabitant
 Inhabitants
 Inhibit
 Inhibited
@@ -1261,6 +1267,7 @@ Log
 LogBook
 Logbook
 Logic
+Loiter
 Long
 Look
 LookAhead
@@ -1412,6 +1419,8 @@ Multiplier
 Music
 Must
 MustBe
+Muzzle
+MuzzleFlash
 Mystery
 Name
 Names
@@ -2302,12 +2311,14 @@ Undampen
 Under
 UnderSurface
 Underwater
+Unhide
 Unique
 Unlimited
 Unlock
 Unlocked
 Unselected
 Unsorted
+Unstoppable
 Until
 Unvisited
 Up

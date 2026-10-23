@@ -74,8 +74,8 @@ def main(guesses: list[str], read_from_json=False):
     matched += find_lightmaps(resource_dict)
     matched += match_scans(resource_dict)
     # matched += match_audio(resource_dict, False)
-    matched += guess_anim_paths(resource_dict)
-    matched += guess_character_paths(resource_dict)
+    # matched += guess_anim_paths(resource_dict)
+    # matched += guess_character_paths(resource_dict)
     matched += guess_textures(resource_dict)
     matched += guess_fsms(resource_dict)
 
@@ -148,39 +148,16 @@ if __name__ == '__main__':
     manual_guesses = [
         *resource_obj_32.keys(),
         # *[f'$/strings/metroid3/lore/bryyo_lore/bryyo_{n:03}.{ext}' for n in range(13) for ext in ('strg','scan')],
-        '$/strings/metroid3/scans_worlds/bryyo/13_statue_torches.strg',
-        '$/strings/metroid3/scans_worlds/skytown/01_chozo head.strg',
-        '$/strings/metroid3/scans_worlds/skytown/01_chozo head.scan',
-        '$/strings/metroid3/scans_worlds/pirate_planet/01_vent.strg',
-        '$/strings/metroid3/scans_worlds/phaaze/02_phazon_vines.strg',
-        '$/strings/metroid3/scans_worlds/phaaze/02_phazon_vines.scan',
-        '$/strings/metroid3/scans_worlds/abandoned_ship/05_cables.strg',
-        '$/strings/metroid3/scans_worlds/abandoned_ship/05_cables.scan',
-        '$/strings/metroid3/scans_worlds/seeds/00_ls_orb.strg',
-        '$/characters/blink_wolves_new/cooked/b_hop_back_blinkwolves.ani',
-        '$/characters/gragnol_flyer/cooked/gragnol_flyer_bound.cskr',
-        '$/characters/eyepod/textures/eyepodlight_i.txtr',
-        '$/characters/trooper_male_civilian/cooked/b_180_malecivilian.ani',
-        '$/characters/aurora_unit/cooked/r_stunned_c_unit.ani',
-        '$/characters/korba_maw/cooked/r_salivate_korbamaw.ani',
-        '$/characters/aurora_unit/cooked/auroraunit_bound.cskr',
-        '$/characters/korba_maw/cooked/korba_maw_bound.cskr',
-        '$/characters/metaree_skytown/cooked/r_death_metaree.ani',
-        '$/characters/metaree_skytown/cooked/metaree_skytown_bound.cskr',
-        '$/characters/space_pirate_standard/cooked/space_pirate_korakk/r_staggered_spkorakk.ani',
-        '$/objects/metroid_doors/sp_morphball_door/cooked/sp_morphball_door_bound.cskr',
-        '$/objects/metroid_doors/gf_morphball_door/cooked/gf_morphball_door_bound.cskr',
-        '$/characters/0e_phaaze_aazelion/cooked/b_bite_aazelion.ani',
-        '$/worlds/bryyo/objects/05_missle_racks/cooked/05_missleracks_ready_up.ani',
-        '$/worlds/phaaze/objects/0c_floorboss/cooked/0c_floorboss_bound.cskr',
-        '$/characters/snagvines/cooked/b_relaxed_c_snagvine.ani',
-        '$/cinematics/bountyhunters_meeting/cooked/rundas_shot1.ani',
-        '$/cinematics/corruption_of_hunters/cooked/run_shot13.ani',
-        '$/samus/samus_cinematic/cooked/cinematic/ridley_1_outro_samus/cooked/c_02_ridley1outro_samus.ani',
-        '$/samus/samus_cinematic/cooked/cinematic/ridley_1_outro/cooked/c_02_ridley1outro_samus.ani',
-        "$/characters/metroid/source_images/metroid_reflected.txtr",
-
-
+        '$/worlds/bryyo/textures/brace.txtr',
+        '$/worlds/bryyo/textures/bulbc.txtr',
+        '$/worlds/bryyo/textures/grassc.txtr',
+        '$/worlds/bryyo/textures/leaves.txtr',
+        '$/worlds/bryyo/textures/redeye.txtr',
+        '$/worlds/bryyo/textures/rubble2c.txtr',
+        '$/worlds/bryyo/textures/snake.txtr',
+        '$/worlds/bryyo/textures/torch.txtr',
+        '$/worlds/bryyo/textures/torchi.txtr',
+        '$/worlds/bryyo/textures/webc.txtr',
     ]
 
     main(manual_guesses, False)

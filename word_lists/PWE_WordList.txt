@@ -1540,6 +1540,7 @@ spread
 spring
 sprite
 squared
+squirm
 stab
 stage
 stages

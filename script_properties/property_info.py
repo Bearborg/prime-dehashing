@@ -51,6 +51,7 @@ start_yellow = '\033[93m'
 start_blue = '\033[94m'
 end_color = '\033[0m'
 pwe_type_lookup = {
+    "Animation": "animation",
     "Int": "int",
     "Bool": "bool",
     "Enum": "enum",
@@ -62,6 +63,15 @@ pwe_type_lookup = {
     "Array": "array",
     "Sound": "sound",
     "Guid": "guid",
+}
+game_name_lookup = {
+    'MP1': 'Prime',
+    'MP1R': 'PrimeRemastered',
+    'MP2': 'Echoes',
+    'MP2Demo': 'EchoesDemo',
+    'MP3': 'Corruption',
+    'MP3Proto': 'CorruptionProto',
+    'DKCR': 'DKCReturns',
 }
 
 def parse_key_value_pairs(parent_node: ET.Element):
@@ -91,18 +101,20 @@ def validate_property_recursive(elem: ET.Element, structs: Dict[str, str], prope
     elem_type = elem.attrib["Type"]
     if elem_type in pwe_type_lookup:
         elem_type = pwe_type_lookup[elem_type]
-    if elem_type == "enum":
-        if "Archetype" in elem.attrib:
-            archetype = elem.attrib["Archetype"]
-            if archetype not in structs:
-                print(start_red + f"Missing Archetype: '{archetype}'" + end_color)
-        else:
-            validate_enum(elem)
+        if elem_type == "animation" and g_curr_game in ['MP3', 'MP3Proto', 'DKCR']:
+            elem_type = 'characteranimation'
+    if "Archetype" in elem.attrib:
+        archetype = elem.attrib["Archetype"]
+        if archetype not in structs:
+            print(start_red + f"Missing Archetype: '{archetype}'" + end_color)
+    if elem_type == "enum" and "Archetype" not in elem.attrib:
+        validate_enum(elem)
     if ((elem_type != "Struct") and
         (elem_type != "AnimationSet") and # todo handle this better
         (elem_hash in property_map) and
         (elem_type not in (expected_types := [prop.type for prop in property_map[elem_hash]])) and
-        (not (elem_type in ["enum", "choice"] and ("Archetype" in elem.attrib) and (elem.attrib["Archetype"] in expected_types)))):
+        (not (elem_hash == 0x5D298A43 and elem_type == 'Flags')) and
+        (not (elem_type in ["enum", "choice", "Flags"] and ("Archetype" in elem.attrib) and (elem.attrib["Archetype"] in expected_types)))):
         print(f"{start_red}Unexpected type for {hex(elem_hash)}: '{elem_type}' in {g_curr_template}. Expected {expected_types}{end_color}")
     g_property_usages.append(PropertyUsage(elem_hash, elem_type, g_curr_template, g_curr_game))
     subproperties = elem.find("SubProperties")
@@ -128,6 +140,7 @@ def validate_property(elem: ET.Element, structs: Dict[str, str], property_map: D
 def validate_template(template_path: str, structs: Dict[str, str], property_map: Dict[int, List[Property]]):
     root_node = ET.parse(template_path).getroot()
     assert root_node.tag in ("ScriptObject", "PropertyTemplate"), f"Unrecognized template root: {root_node.tag}"
+    assert root_node.attrib["Game"] == game_name_lookup[g_curr_game], f"Game mismatch: {template_path}, '{root_node.attrib["Game"]}'"
     if root_node.tag == "ScriptObject":
         properties = root_node.find("Properties")
         # print(properties.find("Name").text)
@@ -135,7 +148,7 @@ def validate_template(template_path: str, structs: Dict[str, str], property_map:
         properties = root_node.find("PropertyArchetype")
         # print(properties.find("Name").text)
         prop_type = properties.attrib["Type"]
-        if prop_type == "Choice":
+        if prop_type == "Choice" or prop_type == "Flags":
             return
         elif prop_type == "Enum":
             validate_enum(properties)
@@ -162,11 +175,11 @@ def parse_templates(game_root: str, property_map: Dict[int, List[Property]]):
 
     for item in os.listdir(game_root):
         if os.path.isdir(item_path := os.path.join(game_root, item)):
-            assert item in ['Enums', 'Misc', 'Script', 'Structs'], f"Unrecognized folder {item}"
+            assert item in ['Enums', 'Flags', 'Misc', 'Script', 'Structs'], f"Unrecognized folder {item}"
             for child_item in os.listdir(item_path):
                 assert os.path.isfile(child_item_path := os.path.join(item_path, child_item))
                 rel_path = f'{item}/{child_item}'
-                assert rel_path in all_paths, f"Unregistered template {rel_path}"
+                assert rel_path in all_paths, f"Unregistered template {rel_path} in {g_curr_game}"
                 all_paths.remove(rel_path)
 
                 global g_curr_template
@@ -288,13 +301,15 @@ def rename_struct(game_root: str, property_map_xml: str, old_name: str, new_name
     for instance in instances:
         target_elements = property_map_content.findall(f".//Element/Key[@Type='{old_name}'][@ID='0x{instance:X}']")
         existing_elements = property_map_content.findall(f".//Element/Key[@Type='{new_name}'][@ID='0x{instance:X}']/..")
+        if len(target_elements) < 1:
+            continue
+        elif len(target_elements) != 1:
+            print(f'{start_yellow}{len(target_elements)} matches found while renaming {old_name} {instance:#x}{end_color}')
         if len(existing_elements) > 0:
             assert len(existing_elements) == 1
             for elem in target_elements:
                 property_map_content.getroot().find('PropertyMap').remove(elem)
             continue
-        if len(target_elements) != 1:
-            print(f'{start_yellow}{len(target_elements)} matches found while renaming {old_name} {instance:#x}{end_color}')
         for element in target_elements:
             element.attrib['Type'] = new_name
     write_xml_in_pwe_format(property_map_content, property_map_xml)
@@ -418,10 +433,9 @@ if __name__ == '__main__':
     #     print(f'0x{k:08x}: {", ".join([f"0x{r:08x}" for r in v])}')
     # parse_templates(r"F:\Documents\Code\retro-script-object-templates\MP3", prop_map)
     # rename_struct(r'F:\Documents\Code\retro-script-object-templates\DKCR', prop_map_path, 'UnknownStruct167', 'InventoryScreen')
-    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\MP2', prop_map_path, 'SafeZoneStructA', 'SafeZoneFog')
-    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\MP2Demo', prop_map_path, 'SpawnPointStruct', 'PlayerInventory')
-    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\MP3', prop_map_path, 'Inventory', 'PlayerInventory')
-    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\DKCR', prop_map_path, 'TweakControls_UnknownStruct2', 'PlayerMovementControls')
+    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\MP2Demo', prop_map_path, 'CameraHintStructB', 'CameraAngleConstraint')
+    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\MP2', prop_map_path, 'SwampBossStage1Struct', 'SwampBossBattleStage')
+    # rename_struct(r'F:\Documents\Code\retro-script-object-templates\MP3', prop_map_path, 'UnknownStruct4', 'AuroraUnitDarkSamusEcho')
 
     # partial_matches = {}
     # update_partial_matches(prop_map_path, partial_matches)
@@ -430,19 +444,27 @@ if __name__ == '__main__':
         # 'BallCameraCommonFullSpeedMinHeightfloat',
         # 'MaxTurnSpeedOccludedfloat',
         # 'ShadowDashInvisiblebool',
-        # 'ChildrenAliveTimefloat',
         # 'AudioPeanutGunPitchfloat',
         # 'AudioScaleFactorfloat',
         # 'HelmetPitchFactorfloat',
         # 'NodeTypeButtonAlphafloat',
-        # 'OverKillThresholdfloat',
         # 'EffectGenerationDistfloat',
         # 'ConverseCastListenersbool',
         # 'ConverseInsertVsAlignbool',
-        # 'HealthMessageThresholdfloat',
+        # InteractiveAlpha: 0xA3E32481
+        # SlopDistance: 0x7E1338F8
+        # StaticCollisionDeath: 0x2D2AFC26
+        # 'PounceAfterFailIntervalMaxfloat',
+        # 'PounceAfterFailIntervalMinfloat',
+        # 'ArenaTravelRadiusfloat',
+        # 'FootCheatGrabberRangefloat',
+        # 'FootCheatGrabberNearfloat',
+        # 'FootCheatGrabberFarfloat',
+        # 'WarpDestinationEffectasset',
+        # 'HudDamageLightBackIndicatorOffsetVector'
     ]
     update_manual_guesses(prop_map_path, manual_guesses)
     check_duplicate_hashes(prop_map_path)
     main(props_root)
     # todo: find a broader wordlist?
-    # todo: convert Flags to archetype
+    # todo: ExcludeFor field so properties can be ignored based on game revision
