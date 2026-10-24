@@ -45,6 +45,18 @@ def check_manual_guesses(res_dict, guesses: list[str]):
 
     return matched
 
+def total_matched_per_game(resource_db_connection: sqlite3.Connection, game: str):
+    matched, total = resource_db_connection.execute(
+        "with grouped_usages as (select hash, game from asset_usages group by hash, game) "
+        "select "
+        "sum(ap.path_matches) as matched, "
+        "count(ap.hash) as total "
+        "from grouped_usages au "
+        "inner join asset_paths ap on ap.hash = au.hash "
+        "where au.game = :game",
+        {"game": game}
+    ).fetchone()
+    return matched, total
 
 def main(guesses: list[str], read_from_json=False):
     connection = sqlite3.connect(asset_db_path)
@@ -99,6 +111,8 @@ def main(guesses: list[str], read_from_json=False):
     connection.executemany('INSERT INTO asset_paths VALUES(?, ?, ?) '
                            'ON CONFLICT DO UPDATE '
                            'SET path = excluded.path, path_matches = excluded.path_matches', matched_paths_for_db)
+    mp3_stats = total_matched_per_game(connection, 'MP3/NTSC')
+    dkcr_stats = total_matched_per_game(connection, 'DKCR/NTSC')
     connection.commit()
     connection.close()
 
@@ -107,6 +121,9 @@ def main(guesses: list[str], read_from_json=False):
         mock_tree.update_mock_tree_64(printed_id_dict)
         mock_tree.update_unmatched_txtrs_32(printed_id_dict)
 
+    print()
+    print(f'Prime 3 progress: {mp3_stats[0]}/{mp3_stats[1]} - {mp3_stats[0]/mp3_stats[1]:.2%}')
+    print(f'   DKCR progress: {dkcr_stats[0]}/{dkcr_stats[1]} - {dkcr_stats[0]/dkcr_stats[1]:.2%}')
     print(f'Overall progress: {real_matched}/{total} - {real_matched / total:.2%}')
 
 def match_case_variation(text: str, goal: int):
@@ -148,16 +165,7 @@ if __name__ == '__main__':
     manual_guesses = [
         *resource_obj_32.keys(),
         # *[f'$/strings/metroid3/lore/bryyo_lore/bryyo_{n:03}.{ext}' for n in range(13) for ext in ('strg','scan')],
-        '$/worlds/bryyo/textures/brace.txtr',
-        '$/worlds/bryyo/textures/bulbc.txtr',
-        '$/worlds/bryyo/textures/grassc.txtr',
-        '$/worlds/bryyo/textures/leaves.txtr',
-        '$/worlds/bryyo/textures/redeye.txtr',
-        '$/worlds/bryyo/textures/rubble2c.txtr',
-        '$/worlds/bryyo/textures/snake.txtr',
-        '$/worlds/bryyo/textures/torch.txtr',
-        '$/worlds/bryyo/textures/torchi.txtr',
-        '$/worlds/bryyo/textures/webc.txtr',
+        '$/worlds/sp_planet/textures/sp_basemetal_lr.txtr',
     ]
 
     main(manual_guesses, False)

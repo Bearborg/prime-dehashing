@@ -133,13 +133,15 @@ char_tex_words = [
     'base',
 ]
 tex_suffixes = [".txtr", "c.txtr", 'i.txtr', 'r.txtr', 'incan.txtr', 'reflected.txtr', 'blend.txtr', 'blendc.txtr',
-                'trans.txtr', 'low.txtr']
+                'trans.txtr', 'low.txtr', 'lr.txtr']
 tex_suffixes += [f"{num}.txtr".lower() for num in range(10)]
-tex_suffixes += [f"blend{num}.txtr".lower() for num in range(6)]
+# tex_suffixes += [f"blend{num}.txtr".lower() for num in range(6)]
+# tex_suffixes += [f"blend{num}c.txtr".lower() for num in range(6)]
 tex_suffixes += [f"{num}c.txtr".lower() for num in range(10)]
+tex_suffixes += [f"c{num}.txtr".lower() for num in range(6)]
 tex_suffixes += [f"0{num}c.txtr".lower() for num in range(10)]
-tex_suffixes += [f"blend{num}c.txtr".lower() for num in range(6)]
 tex_suffixes += [f"{num}i.txtr".lower() for num in range(10)]
+room_prefixes_strict = [f'0{char}' for char in string.ascii_lowercase] + [f'{num:02}' for num in range(16)]
 
 def dictionary_attack(in_words: list[str], goals: list[int], prefixes: list[str], suffixes: list[str], depth: int):
     """
@@ -257,6 +259,7 @@ if __name__ == '__main__':
     # dictionary_attack_cpp(dictionary, [0x7C9F418A27B06BCF],
     #                   [f'$/characters/{char_name}/',f'$/characters/rundas/cooked/',f'$/cinematics/',f'$/cinematics/bountyhunters_',f'$/cinematics/corruption_of_samus_and_',f'$/cinematics/00_gfplanet_',],
     #                   [f'cooked/{anim_name}.ani', f'{anim_name}.ani', f'end/cooked/{anim_name}.ani'], 2, False)
-    dictionary_attack_cpp(pwe_huge_list, [*fetch_unmatched_assets(['TXTR'])],
-                      [f'$/worlds/bryyo/textures/'],
-                      [*tex_suffixes], 1, False)
+    base_folder = '$/worlds/sp_planet/textures/'
+    dictionary_attack_cpp(add_delimiters(world_words + ['chozo', 'steam', 'gf', 'sp', 'steamlord','steambot', 'tin', 'brass', 'tinbot', 'gel', 'fuelgel','fuel_gel', 'grapple', 'tile', 'np', 'cv', 'rp', 'cc', 'qs', 'cy', 'ts', 'kc', 'io', 'aj', 'ar','dh',], *'_'), [*fetch_unmatched_assets(['TXTR'])],
+                      [base_folder, *[f'{base_folder}{p}_' for p in room_prefixes_strict], base_folder + 'e_', base_folder + 'pirate_', base_folder + 'sp_'],
+                      [*tex_suffixes, *[f'{s}.txtr' for s in ('c_ben', 'c_tk', 'c_ef', 'mm', 'npc')]], 2, True)
