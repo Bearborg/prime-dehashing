@@ -23,3 +23,4 @@ mp2_unmatched_txtrs_root = 'E:\Unmatched TXTRs\MP2'
 mp3_unmatched_txtrs_root = 'E:\Unmatched TXTRs\MP3'
 # Input AssetNameMap32 file from Prime World Editor
 pwe_asset_name_map_32 = 'E:\PrimeWorldEditor\resources\gameinfo\AssetNameMap32.xml'
+pwe_asset_name_map_64 = 'E:\PrimeWorldEditor\resources\gameinfo\AssetNameMap64.xml'
