@@ -169,6 +169,8 @@ Avoid
 Avoidance
 Award
 Awarded
+Away
+AwayFrom
 Axis
 BButton
 BG
@@ -2259,6 +2261,7 @@ Total
 Touch
 TouchBounds
 Touched
+Toward
 Towards
 Track
 Tracking

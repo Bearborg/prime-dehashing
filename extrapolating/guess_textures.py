@@ -202,6 +202,8 @@ def guess_textures(res_dict, deep_search: bool = False):
         'merge_ry_plant_c!ry_plant_A.txtr',
         'merge_ry_plant_c!ry_plant_T.txtr',
         'grassburst.txtr',
+        'cocoonhole1C.txtr',
+        'scanner1C.txtr',
     ])
 
     for key in res_dict:
