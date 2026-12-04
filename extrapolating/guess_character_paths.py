@@ -396,9 +396,12 @@ def guess_character_paths(res_dict):
                     f'{filename}_incan.txtr',
                     f'{filename}_incandes.txtr',
                     f'{filename}_incandescence.txtr',
+                    f'{filename}_texpage.txtr',
                     f'{filename}C.txtr',
                     f'{filename}C_low.txtr',
                     f'{filename}_C.txtr',
+                    f'dark_{filename}_C.txtr',
+                    f'dark{filename}C.txtr',
                     f'{filename}_C_low.txtr',
                     f'{filename}_low.txtr',
                     f'{filename}_color.txtr',
@@ -423,7 +426,7 @@ def guess_character_paths(res_dict):
                     match_result = update_if_matched(new_path, new_path.split('.')[-1] + '!!', res_dict, commit)
                     if match_result.value == 1 and commit:
                         matched += 1
-        elif res_dict[key].split('.')[-1] == 'cmdl' and res_dict[key].startswith('$/Characters/'):
+        elif res_dict[key].split('.')[-1] == 'cmdl':
             path, fname = os.path.split(res_dict[key][:-5])
             if fname.lower().endswith('_bound'):
                 fname = fname[:-6]
@@ -450,6 +453,27 @@ def guess_character_paths(res_dict):
                     f'{path}/{filename}_bound_entangle.cmdl',
                     f'{path}/{filename}_bound_entangle.cskr',
                     f'{path}/{filename}_bound_entangle.cin',
+                    f'{path}/{filename}_dbentangle_bound.cmdl',
+                    f'{path}/{filename}_dbentangle_bound.cskr',
+                    f'{path}/{filename}_dbentangle_bound.cin',
+                    f'{path}/{filename}_bound_dbentangle.cmdl',
+                    f'{path}/{filename}_bound_dbentangle.cskr',
+                    f'{path}/{filename}_bound_dbentangle.cin',
+                    f'{path}/{filename}_dbentangle.cmdl',
+                    f'{path}/{filename}_dbentangle.cskr',
+                    f'{path}/{filename}_dbentangle.cin',
+                    f'{path}/{filename}_dbentangler_bound.cmdl',
+                    f'{path}/{filename}_dbentangler_bound.cskr',
+                    f'{path}/{filename}_dbentangler_bound.cin',
+                    f'{path}/{filename}_bound_dbentangler.cmdl',
+                    f'{path}/{filename}_bound_dbentangler.cskr',
+                    f'{path}/{filename}_bound_dbentangler.cin',
+                    f'{path}/{filename}_dbentangled_bound.cmdl',
+                    f'{path}/{filename}_dbentangled_bound.cskr',
+                    f'{path}/{filename}_dbentangled_bound.cin',
+                    f'{path}/{filename}_bound_dbentangled.cmdl',
+                    f'{path}/{filename}_bound_dbentangled.cskr',
+                    f'{path}/{filename}_bound_dbentangled.cin',
                     f'{path}/{filename}_entangle.cmdl',
                     f'{path}/{filename}_entangle.cskr',
                     f'{path}/{filename}_entangle.cin',
@@ -504,7 +528,27 @@ def guess_character_paths(res_dict):
                     f'{path}/{filename}_animation.acs',
                     f'{path}/{filename}anim.acs',
                     f'{path}/{filename}animation.acs',
+                    f'{path[:-7]}/{filename}.acs',
+                    f'{path[:-7]}/sourceimages/{filename}.txtr',
+                    f'{path[:-7]}/sourceimages/{filename}C.txtr',
+                    f'{path[:-7]}/sourceimages/{filename}1C.txtr',
+                    f'{path[:-7]}/sourceimages/{filename}01C.txtr',
+                    f'{path[:-7]}/sourceimages/{filename}_C.txtr',
+                    f'{path[:-7]}/sourceimages/{filename}_1C.txtr',
+                    f'{path[:-7]}/sourceimages/{filename}_texpage.txtr',
                 ]
+                if path.startswith('$/Worlds2/Animated_Objects/'):
+                    world_name = os.path.split(os.path.split(os.path.split(path)[0])[0])[1]
+                    if world_name != 'General':
+                        common = f'$/Worlds2/{world_name}/common_textures'
+                        possible_paths.extend([
+                            f'{common}/{filename}.txtr',
+                            f'{common}/{filename}C.txtr',
+                            f'{common}/{filename}1C.txtr',
+                            f'{common}/{filename}01C.txtr',
+                            f'{common}/{filename}_C.txtr',
+                            f'{common}/{filename}_1C.txtr',
+                        ])
                 for new_path in possible_paths:
                     match_result = update_if_matched(new_path, new_path.split('.')[-1] + '!!', res_dict)
                     if match_result.value == 1:

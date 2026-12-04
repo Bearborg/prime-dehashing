@@ -69,7 +69,7 @@ def guess_adjacent_files(res_dict, deep_search=False):
                 if match_type == MatchType.NewMatch:
                     matched += 1
         if deep_search:
-            for suf in [''] + list(itertools.chain(*[[pref, f'_{pref}', f' {pref}'] for pref in ['collision', 'bound'] + [*'0123456789abcdefxyz']])):
+            for suf in [''] + list(itertools.chain(*[[pref, f'_{pref}', f' {pref}'] for pref in ['collision', 'bound', 'xray', '10','11',] + [*'0123456789abcdefxyz']])):
                 hash_without_ext = remove_suffix(key, suf + ext.lower())
                 if hash_without_ext in matched_files:
                     update_if_matched(f"{matched_files[hash_without_ext]}{suf}{ext}", ext + "!!", res_dict, False)

@@ -204,6 +204,17 @@ def guess_textures(res_dict, deep_search: bool = False):
         'grassburst.txtr',
         'cocoonhole1C.txtr',
         'scanner1C.txtr',
+        'e_gatemetal01C.txtr',
+        'e_gatemetal02C.txtr',
+        'e_gatemetal03C.txtr',
+        'e_gatemetal04C.txtr',
+        'e_gatemetal05C.txtr',
+        'rockbraceyc.txtr',
+        'engr_stoneR.txtr',
+        'edgyIcon2C.txtr',
+        'mossFloor6.txtr',
+        'barkC.txtr',
+        'anim_runlite3.txtr',
     ])
 
     for key in res_dict:
@@ -240,8 +251,17 @@ def guess_textures(res_dict, deep_search: bool = False):
                         tex_folders.add(tex_folder + suf + 'Nick')
                         tex_folders.add(tex_folder + suf + 'Todd')
                 tex_names.add(tex_name)
+                tex_names.add(tex_name[:-5].rstrip('_CI')+'.txtr')
                 tex_names.add(tex_name.lstrip('_0123456789'))
                 tex_names.add(tex_name[:-5] + '_low.txtr')
+                tex_names.add(tex_name[:-5] + '_128.txtr')
+                tex_names.add(tex_name[:-5] + '_ref.txtr')
+                tex_names.add(tex_name[:-5] + '_incan.txtr')
+                tex_names.add(tex_name[:-5] + 'I.txtr')
+                if tex_name.lower().startswith('merge_'):
+                    excl = tex_name.find('!')
+                    tex_names.add(tex_name[6:excl] + '.txtr')
+                    tex_names.add(tex_name[excl+1:])
 
                 if tex_name[-6].lower() in ('c', 'i', *string.digits):
                     variants = set()
@@ -249,6 +269,15 @@ def guess_textures(res_dict, deep_search: bool = False):
                         variants.add(res_dict[key][:-6] + 'I' + res_dict[key][-5:])
                         variants.add(res_dict[key][:-6] + 'C' + res_dict[key][-5:])
                         variants.add(res_dict[key][:-6] + 'R' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + 'blendC' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + 'transC' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + '_blendC' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + '_transC' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + 'blend' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + 'trans' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + '_blend' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + '_trans' + res_dict[key][-5:])
+                        variants.add(res_dict[key][:-6] + '_ref' + res_dict[key][-5:])
                         if tex_name[-7].isdigit():
                             variants.update([res_dict[key][:-7] + n + res_dict[key][-6:] for n in string.digits])
                             variants.add(res_dict[key][:-7] + res_dict[key][-6:])
@@ -280,6 +309,10 @@ def guess_textures(res_dict, deep_search: bool = False):
                     tex_names.add(tex_name[:-5] + 'half.txtr')
                     tex_names.add(tex_name[:-5] + '_half.txtr')
                     tex_names.add(tex_name[:-5] + 'r.txtr')
+                    tex_names.add(f'merge_{tex_name[:-5]}C!{tex_name[:-5]}A.txtr')
+                    tex_names.add(f'merge_{tex_name[:-5]}C!{tex_name[:-5]}T.txtr')
+                    tex_names.add(f'merge_{tex_name[:-5]}!{tex_name[:-5]}A.txtr')
+                    tex_names.add(f'merge_{tex_name[:-5]}!{tex_name[:-5]}T.txtr')
                     if  0 < tex_name.find('_') < 3:
                         tex_names.add(tex_name[tex_name.find('_') + 1:])
                     if tex_name[-6].isdigit():
@@ -291,6 +324,10 @@ def guess_textures(res_dict, deep_search: bool = False):
                     if tex_name.lower().endswith('i.txtr'):
                         tex_names.add(tex_name[:-6] + 'C.txtr')
                         tex_names.add(tex_name[:-6] + '.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}C!{tex_name[:-6]}A.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}C!{tex_name[:-6]}T.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}!{tex_name[:-6]}A.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}!{tex_name[:-6]}T.txtr')
                     elif tex_name.lower().endswith('c.txtr'):
                         tex_names.add(tex_name[:-6] + 'I.txtr')
                         tex_names.add(tex_name[:-6] + '_I.txtr')
@@ -301,6 +338,14 @@ def guess_textures(res_dict, deep_search: bool = False):
                         tex_names.add(tex_name[:-6] + 'smallC.txtr')
                         tex_names.update([tex_name[:-6] + n + 'C.txtr' for n in alpha_num])
                         tex_names.update([tex_name[:-6] + '0' + n + 'C.txtr' for n in alpha_num])
+                        tex_names.add(tex_name[:-6] + 'blendC.txtr')
+                        tex_names.add(tex_name[:-6] + 'transC.txtr')
+                        tex_names.add(tex_name[:-6] + '_blendC.txtr')
+                        tex_names.add(tex_name[:-6] + '_transC.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}C!{tex_name[:-6]}A.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}C!{tex_name[:-6]}T.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}!{tex_name[:-6]}A.txtr')
+                        tex_names.add(f'merge_{tex_name[:-6]}!{tex_name[:-6]}T.txtr')
                     else:
                         tex_names.add(tex_name[:-5] + 'I.txtr')
                         tex_names.add(tex_name[:-5] + '_I.txtr')

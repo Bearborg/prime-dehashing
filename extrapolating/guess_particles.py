@@ -182,7 +182,10 @@ def guess_particles(res_dict: Dict[int, str], deep_search: bool = False, room_se
         'int1.gpsm.part',
         'fa___2____xf.gpsm.part',
         'hblastsnow.gpsm.part',
-        'IntOoze.gpsm.part'
+        'IntOoze.gpsm.part',
+        'Vortex.gpsm.part',
+        'Vortex1.gpsm.part',
+        'Leech11.crsm.crsc',
     ])
     alpha_num = set()
     alpha_num.update([*'abcdefxy'])
@@ -198,6 +201,7 @@ def guess_particles(res_dict: Dict[int, str], deep_search: bool = False, room_se
             part_names.add(part_name)
             part_names.add(part_name[:-10] + '.crsm.crsc')
             part_names.add(part_name[:-10] + '.wpsm.wpsc')
+            part_names.add(part_name[:-10] + '_small.gpsm.part')
             if deep_search:
                 part_folders.add(part_folder + '/elem')
                 part_folders.add(part_folder + '/elements')
