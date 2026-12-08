@@ -215,6 +215,7 @@ def guess_textures(res_dict, deep_search: bool = False):
         'mossFloor6.txtr',
         'barkC.txtr',
         'anim_runlite3.txtr',
+        'reflected_1.txtr',
     ])
 
     for key in res_dict:
@@ -257,7 +258,12 @@ def guess_textures(res_dict, deep_search: bool = False):
                 tex_names.add(tex_name[:-5] + '_128.txtr')
                 tex_names.add(tex_name[:-5] + '_ref.txtr')
                 tex_names.add(tex_name[:-5] + '_incan.txtr')
+                tex_names.add(tex_name[:-5] + '_alpha.txtr')
                 tex_names.add(tex_name[:-5] + 'I.txtr')
+                tex_names.add(tex_name[:-5] + '_reflectivity.txtr')
+                tex_names.add(tex_name[:-5] + '_reflected.txtr')
+                tex_names.add(tex_name[:-5] + 'lr.txtr')
+                tex_names.add(tex_name[:-5] + '_lr.txtr')
                 if tex_name.lower().startswith('merge_'):
                     excl = tex_name.find('!')
                     tex_names.add(tex_name[6:excl] + '.txtr')
