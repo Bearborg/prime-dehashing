@@ -198,11 +198,15 @@ def guess_particles(res_dict: Dict[int, str], deep_search: bool = False, room_se
         if res_dict[key][-4:].lower() in ['part', 'swhc', 'elsc', 'wpsc', 'crsc', 'dpsc']:
             part_folder, part_name = os.path.split(res_dict[key])
             part_folders.add(part_folder)
+            if part_folder.lower().endswith('/work'):
+                part_folders.add(part_folder[:-5])
             part_names.add(part_name)
             part_names.add(part_name[:-10] + '.crsm.crsc')
             part_names.add(part_name[:-10] + '.wpsm.wpsc')
             part_names.add(part_name[:-10] + '_small.gpsm.part')
             part_names.add(part_name[:-10] + '_echo.gpsm.part')
+            part_names.add(part_name[:-10] + '_echo.wpsm.wpsc')
+            part_names.add(part_name[:-10] + '_low.gpsm.part')
             if deep_search:
                 part_folders.add(part_folder + '/elem')
                 part_folders.add(part_folder + '/elements')

@@ -53,6 +53,8 @@ for root, dirs, files in os.walk(hecl_mp1):
                     if not name:
                         continue
                     assets = []
+                    dcln = None
+                    dcln_scale = ''
                     if obj_types[obj['type']] == 'Effect':
                         part = obj['part'][-18:-10].lower() if obj['part'] else None
                         elsc = obj['elsc'][-18:-10].lower() if obj['elsc'] else None
@@ -67,6 +69,11 @@ for root, dirs, files in os.walk(hecl_mp1):
                         model = obj['model'][-14:-6].lower() if obj['model'] else None
                         char: (str, None) = obj['animationParameters']['animationCharacterSet']
                         char = char[-10:-2].lower() if char else None
+                        if 'dcln' in obj:
+                            dcln = obj['dcln'][-14:-6].lower() if obj['dcln'] else None
+
+                        if obj['scale'] != [1.0, 1.0, 1.0]:
+                            dcln_scale = f'_{obj['scale'][0]:.3f}_{obj['scale'][1]:.3f}_{obj['scale'][2]:.3f}'
                         assets.extend([model, char])
                     for asset in assets:
                         if asset and res_dict[asset].endswith('!!'):
@@ -74,6 +81,12 @@ for root, dirs, files in os.walk(hecl_mp1):
                                 asset_names[asset].add(name)
                             else:
                                 asset_names[asset] = {name}
+                        elif asset and dcln and dcln in res_dict and res_dict[dcln].endswith('!!'):
+                            dcln_name = os.path.split(os.path.splitext(res_dict[asset])[0])[1] + dcln_scale
+                            if dcln in asset_names:
+                                asset_names[dcln].add(dcln_name)
+                            else:
+                                asset_names[dcln] = {dcln_name}
 
 for i, key in enumerate(asset_names):
     print(f'{i:03} {key}{os.path.splitext(res_dict[key])[1][:-2]}: {asset_names[key]}')

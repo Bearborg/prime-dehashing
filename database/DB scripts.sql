@@ -48,10 +48,22 @@ from asset_paths ap
 inner join asset_references ar on ar.source = ap.hash
 inner join asset_usages us on us.hash = ar.target
 inner join asset_paths ap2 on ap2.hash = ar.target
-where ap.hash = 'f47dbe5b' COLLATE NOCASE
+where ap.hash = '4bff15fc' COLLATE NOCASE
 --and us.game = 'MP1/1.00'
 group by ap2.hash
 order by us.type, ap2.path
+
+--fetch all deps recursively WIP
+WITH RECURSIVE deps_recursive(hash, path, path_matches, rel_path) AS (
+    SELECT *, '' as rel_path from asset_paths where hash = '1A666C55' COLLATE NOCASE
+
+    UNION ALL
+
+    SELECT ap.*, rel_path || '/' || printf('%05d', ar.rowid) as rel_path from asset_paths ap
+	inner join asset_references ar ON ar.target = ap.hash
+	join deps_recursive dr on ar.source = dr.hash
+)
+SELECT * FROM deps_recursive order by rel_path;
 
 --fetch all refs
 select ap2.path || IIF(ap2.path_matches, '', '!!') as path, ap2.hash, us.type
@@ -59,7 +71,7 @@ from asset_paths ap
 inner join asset_references ar on ar.target = ap.hash
 inner join asset_usages us on us.hash = ar.source
 inner join asset_paths ap2 on ap2.hash = ar.source
-where ap.hash = 'F170209B' COLLATE NOCASE
+where ap.hash = '2c56d2d4' COLLATE NOCASE
 --and us.game = 'MP2/NTSC'
 group by ap2.hash
 order by us.type, ap2.path
@@ -115,7 +127,7 @@ inner join asset_references ar on ar.target = ap.hash
 inner join asset_paths ap2 on ap2.hash = ar.source
 inner join asset_usages us2 on ap2.hash = us2.hash
 where ap.path_matches = 0 and ap2.path_matches = 1
-and us.game like 'MP1/1.00'
+--and us.game like 'MP1/1.00'
 and us.type in ('CMDL', 'CSKR', 'CINF')
 and us2.type = 'ANCS'
 group by ap.hash
@@ -323,7 +335,7 @@ inner join asset_references ar on ar.source = ap.hash
 inner join asset_paths ap2 on ap2.hash = ar.target
 inner join asset_usages us2 on ap2.hash = us2.hash
 where ap.path_matches <> ap2.path_matches
-and us.game like 'MP1/1.00'
+--and us.game like 'MP1/1.00'
 and us.type in ('PART', 'ELSC', 'SWHC', 'CRSC', 'WPSC', 'DPSC', 'CMDL')
 and us2.type in ('PART', 'ELSC', 'SWHC', 'CRSC', 'WPSC', 'DPSC', 'CMDL')
 group by IIF(ap2.path_matches, ap.hash, ap2.hash)
@@ -350,9 +362,28 @@ inner join asset_paths apt on ar.target = apt.hash
 where apt.path like '%.gpsm.part'
 and (aps.path like '%.evnt' or aps.path like '%.acs')
 and apt.path_matches = 0
-and ar.game = 'MP1/1.00'
+and ar.game = 'MP2/NTSC'
 group by aps.hash, apt.hash
 order by rtrim(aps.path, replace(aps.path, '/', '')) COLLATE NOCASE, apt.path -- fancy string manipulation to remove filename from path
+
+--unmatched character particles v2
+WITH RECURSIVE deps_recursive(root, hash, path, path_matches, rel_path) AS (
+    SELECT path as root,*, printf('%05d', rowid) as rel_path from asset_paths where path like '%.acs' and path_matches = 1
+
+    UNION ALL
+
+    SELECT root, ap.*, rel_path || '/' || printf('%05d', ar.rowid) as rel_path from asset_paths ap
+	inner join asset_references ar ON ar.target = ap.hash and (
+		ap.path like '%.evnt' or
+		ap.path like '%.part' or 
+		ap.path like '%.elsc' or
+		ap.path like '%.swhc' or 
+		ap.path like '%.crsc' or 
+		ap.path like '%.spsc'
+	)
+	join deps_recursive dr on ar.source = dr.hash
+)
+SELECT root, hash, path FROM deps_recursive where path_matches = 0 group by root, hash order by rel_path;
 
 --particle models
 select ap.hash, ap.path, ap2.path from asset_paths ap

@@ -50,10 +50,30 @@ def recurse_deps(asset_id: str, level = 1):
         else:
             print(f'{"  " * level}Duplicate asset: {row[0].rstrip('!')}')
 
+def recurse_deps_new(asset_id: str):
+    cache = set()
+    resource_results = connection.execute(
+        "WITH RECURSIVE deps_recursive(hash, path, path_matches, rel_path) AS ( "
+        "    SELECT *, '' as rel_path from asset_paths where hash = ? COLLATE NOCASE "
+        "    UNION ALL "
+        "    SELECT ap.*, rel_path || '/' || printf('%05d', ar.rowid) as rel_path from asset_paths ap "
+        "	inner join asset_references ar ON ar.target = ap.hash and ar.game = ? "
+        "	join deps_recursive dr on ar.source = dr.hash "
+        ") "
+        "SELECT * FROM deps_recursive order by rel_path",
+        (asset_id, game)
+    ).fetchall()
+    for row in resource_results:
+        level = row[3].count("/")
+        if row[0] not in cache:
+            print(f'{"  " * level}{color(row[1] + ('!!' if not row[2] else ''), row[0])}')
+            cache.add(row[0])
+
 
 def show_all_deps(asset_id: str):
-    print_self(asset_id)
-    recurse_deps(asset_id)
+    # print_self(asset_id)
+    # recurse_deps(asset_id)
+    recurse_deps_new(asset_id)
 
 if __name__ == '__main__':
-    show_all_deps('8169653A')
+    show_all_deps('1A666C55')

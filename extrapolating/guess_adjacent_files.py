@@ -37,7 +37,7 @@ def guess_adjacent_files(res_dict, deep_search=False):
                 filename = filename[:-1]
                 if hash_without_ext not in matched_files:
                     matched_files[hash_without_ext] = filename
-            while filename[-1] in string.digits:
+            while filename[-1] in string.digits + '_':
                 hash_without_ext = remove_suffix(hash_without_ext, filename[-1])
                 filename = filename[:-1]
                 if hash_without_ext not in matched_files:
@@ -61,7 +61,11 @@ def guess_adjacent_files(res_dict, deep_search=False):
         if len(os.path.splitext(filename)[1]) == 5:
             filename, ext2 = os.path.splitext(filename)
             ext = ext2 + ext
-        for suf in [''] + ['_collision', 'collision'] + ['_bound'] + ['_dark'] + [*'0123456789abcdefxyz']:
+        if __name__ == '__main__':
+            big = [p + word.strip().lower() + s for p in ["", "_"] for word in open(r'../word_lists/filtered_tex_names.txt', 'r').read().split('\n') for s in ['',]]
+        else:
+            big = []
+        for suf in [''] + ['_collision', 'collision'] + ['_bound'] + ['_dark'] + [*'0123456789abcdefxyz'] + big:
             hash_without_ext = remove_suffix(key, suf + ext.lower())
             if hash_without_ext in matched_files:
 
